@@ -1,0 +1,78 @@
+-- ======================================
+-- Create Database
+-- ======================================
+CREATE DATABASE IF NOT EXISTS supermarket_db 
+CHARACTER SET utf8mb4 
+COLLATE utf8mb4_general_ci;
+
+USE supermarket_db;
+
+-- ======================================
+-- Users Table
+-- ======================================
+CREATE TABLE IF NOT EXISTS users (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(50) NOT NULL UNIQUE,
+    password VARCHAR(255) NOT NULL,
+    role ENUM('admin','seller') NOT NULL DEFAULT 'seller',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- ======================================
+-- Products Table
+-- ======================================
+CREATE TABLE IF NOT EXISTS products (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
+    barcode VARCHAR(50) UNIQUE,
+    category VARCHAR(100) DEFAULT NULL,
+    cost_price DECIMAL(12,2) NOT NULL DEFAULT 0.00,
+    selling_price DECIMAL(12,2) NOT NULL DEFAULT 0.00,
+    quantity INT NOT NULL DEFAULT 0,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- ======================================
+-- Sales Table
+-- (Each sale can have multiple products in sale_items)
+-- ======================================
+CREATE TABLE IF NOT EXISTS sales (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    total_amount DECIMAL(12,2) NOT NULL DEFAULT 0.00,
+    sale_date DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+-- ======================================
+-- Sale Items Table
+-- (Items in each sale)
+-- ======================================
+CREATE TABLE IF NOT EXISTS sale_items (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    sale_id INT NOT NULL,
+    product_id INT NOT NULL,
+    quantity INT NOT NULL,
+    selling_price DECIMAL(12,2) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (sale_id) REFERENCES sales(id) ON DELETE CASCADE,
+    FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE
+);
+
+-- ======================================
+-- Stock Losses Table
+-- ======================================
+CREATE TABLE IF NOT EXISTS stock_losses (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    product_id INT NOT NULL,
+    quantity INT NOT NULL,
+    reason VARCHAR(255) DEFAULT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE
+);
+
+-- ======================================
+-- Optional: Insert initial admin user
+-- ======================================
+INSERT INTO users (username, password, role) 
+VALUES ('admin', '$2y$10$XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX', 'admin');
+-- Note: Replace the password hash with a real hash from password_hash('yourpassword', PASSWORD_DEFAULT);
+
